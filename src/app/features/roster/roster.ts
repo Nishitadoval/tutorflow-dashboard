@@ -27,10 +27,16 @@ export class RosterComponent {
   select = output<number>();
 
   searchTerm = signal('');
+  private retryTick = signal(0);
+
+  retry() {
+    this.retryTick.update((n) => n + 1);
+  }
 
   private state$ = combineLatest([
     toObservable(this.searchTerm).pipe(debounceTime(250), distinctUntilChanged(), startWith('')),
     toObservable(this.refreshTick),
+    toObservable(this.retryTick),
   ]).pipe(
     switchMap(([term]) =>
       this.api.listStudents(term || undefined).pipe(
@@ -40,7 +46,7 @@ export class RosterComponent {
           of<RosterState>({
             students: [],
             loading: false,
-            error: 'Could not load students — is the API running?',
+            error: "Couldn't reach the server.",
           })
         )
       )

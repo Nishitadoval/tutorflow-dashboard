@@ -1,19 +1,27 @@
-<div class="shell">
-  <aside class="rail">
-    <app-roster
-      [selectedId]="selectedId()"
-      [refreshTick]="rosterRefreshTick()"
-      (select)="onSelect($event)"
-    />
-  </aside>
-  <main class="workspace">
-    @if (selectedId(); as id) {
-      <app-student-workspace [studentId]="id" (dataChanged)="onWorkspaceDataChanged()" />
-    } @else {
-      <div class="empty-state">
-        <h1>TutorFlow</h1>
-        <p>Pick a student from the roster to see their sessions, homework, and progress reports.</p>
-      </div>
-    }
-  </main>
+<div class="app">
+  @if (status.waking()) {
+    <div class="waking" role="status" aria-live="polite">
+      <span class="waking-dot" aria-hidden="true"></span>
+      <p>Waking the server up. It sleeps when idle on the free tier, so the first load can take up to a minute.</p>
+    </div>
+  }
+  <div class="shell">
+    <aside class="rail">
+      <app-roster
+        [selectedId]="selectedId()"
+        [refreshTick]="rosterRefreshTick()"
+        (select)="onSelect($event)"
+      />
+    </aside>
+    <main class="workspace">
+      @if (selectedId(); as id) {
+        <app-student-workspace [studentId]="id" (dataChanged)="onWorkspaceDataChanged()" />
+      } @else {
+        <div class="empty-state">
+          <h1>TutorFlow</h1>
+          <p>Pick a student from the roster to see their sessions, homework, and progress reports.</p>
+        </div>
+      }
+    </main>
+  </div>
 </div>

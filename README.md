@@ -1,6 +1,8 @@
 # TutorFlow Dashboard
 
-The human-facing companion to [tutorflow-mcp](../tutorflow-mcp) — an Angular
+Live demo: https://tutorflow-dashboard-vercel.vercel.app (demo data only)
+
+The human-facing companion to [tutorflow-mcp](https://github.com/Nishitadoval/tutorflow-mcp) — an Angular
 21 dashboard for the same tutoring data an AI agent manages through MCP.
 Same database, same underlying services on the backend; this is just the
 other way in.
@@ -25,7 +27,7 @@ a generic SaaS dashboard:
 
 ## Setup
 
-Requires the [tutorflow-mcp](../tutorflow-mcp) REST API running first
+Requires the [tutorflow-mcp](https://github.com/Nishitadoval/tutorflow-mcp) REST API running first
 (`npm run dev:api` there, on port 3001 by default).
 
 ```bash
@@ -36,6 +38,29 @@ npm start   # http://localhost:4200
 To point at a deployed backend instead of localhost, change `API_BASE_URL`
 in `src/app/core/api-config.ts`.
 
+## Free-tier cold starts
+
+The backend runs on a free tier that sleeps when idle, so the first request
+after a quiet spell can take up to a minute, or fail with a gateway error
+while the service boots. Rather than showing "could not load" to someone who
+just clicked the demo link, the app handles it:
+
+- `core/http/cold-start.ts` retries GET requests that fail with no response,
+  502, 503 or 504 (every 4s, up to about a minute). Anything else, such as a
+  404 or a real 500, fails immediately, since retrying those would only hide
+  bugs.
+- Only GETs are retried. Re-sending a POST/PATCH/DELETE after an ambiguous
+  failure could repeat a write, and by the time someone is writing, the
+  page's first GETs have already woken the server.
+- A request pending longer than about 2.5s flips `ServerStatusService.waking`,
+  which shows a "Waking the server up" banner so the wait is explained.
+- If it still can't connect, the roster and student pane show a short
+  message with a "Try again" button.
+
+Optional: a free uptime monitor pinging the backend's `/health` every few
+minutes keeps it awake, at the cost of using up the free tier's allowance;
+check your host's current limits first.
+
 ## Architecture
 
 ```
@@ -44,6 +69,8 @@ src/app/
     api-config.ts               - backend base URL, one place to change it
     models/tutorflow.models.ts  - types matching the REST API's JSON shapes
     services/tutorflow-api.service.ts - the only file that knows endpoint URLs
+    services/server-status.service.ts - "is the server waking up?" signal
+    http/cold-start.ts + cold-start.interceptor.ts - GET retry for cold starts
   features/
     roster/            - left rail: searchable student list, overdue indicator
     workspace/          - right pane container: fetches StudentDetail, owns tabs

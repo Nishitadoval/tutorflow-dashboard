@@ -13,7 +13,10 @@
   @if (state().loading) {
     <p class="status">Loading students…</p>
   } @else if (state().error) {
-    <p class="status status-error">{{ state().error }}</p>
+    <div class="status status-error">
+      <p>{{ state().error }}</p>
+      <button type="button" class="retry" (click)="retry()">Try again</button>
+    </div>
   } @else if (state().students.length === 0) {
     <p class="status">No students match that search.</p>
   } @else {

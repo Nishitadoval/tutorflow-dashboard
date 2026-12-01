@@ -4,6 +4,18 @@
 }
 
 .status-error { color: var(--red); }
+.status-error p { margin: 0 0 var(--space-2); }
+
+.retry {
+  padding: var(--space-1) var(--space-3);
+  background: none;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.retry:hover { background: var(--paper-raised); }
 
 .student-header {
   padding: var(--space-6) var(--space-6) var(--space-4);

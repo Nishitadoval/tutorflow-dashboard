@@ -1,6 +1,41 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.waking {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: var(--highlight);
+  border-bottom: 1px solid var(--rule-strong);
+  font-size: 13.5px;
+}
+
+.waking p {
+  margin: 0;
+}
+
+.waking-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  flex-shrink: 0;
+  animation: wake-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes wake-pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
 .shell {
   display: flex;
-  height: 100vh;
+  flex: 1;
+  min-height: 0;
 }
 
 .rail {
@@ -28,9 +63,12 @@
 }
 
 @media (max-width: 720px) {
+  .app {
+    height: auto;
+    min-height: 100vh;
+  }
   .shell {
     flex-direction: column;
-    height: auto;
   }
   .rail {
     width: 100%;

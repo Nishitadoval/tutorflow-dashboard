@@ -33,6 +33,10 @@ export class StudentWorkspaceComponent {
     });
   }
 
+  retry() {
+    this.fetchDetail(this.studentId());
+  }
+
   private fetchDetail(id: number) {
     this.loading.set(true);
     this.api.getStudentDetail(id).subscribe({
@@ -43,7 +47,7 @@ export class StudentWorkspaceComponent {
       },
       error: () => {
         this.loading.set(false);
-        this.error.set('Could not load this student.');
+        this.error.set("Couldn't load this student.");
       },
     });
   }

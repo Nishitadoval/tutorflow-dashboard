@@ -1,7 +1,10 @@
 @if (loading()) {
   <p class="status">Loading…</p>
 } @else if (error()) {
-  <p class="status status-error">{{ error() }}</p>
+  <div class="status status-error">
+    <p>{{ error() }}</p>
+    <button type="button" class="retry" (click)="retry()">Try again</button>
+  </div>
 } @else if (detail(); as d) {
   <header class="student-header">
     <h1>{{ d.student.name }}</h1>
