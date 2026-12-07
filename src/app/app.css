@@ -48,20 +48,6 @@
   overflow-y: auto;
 }
 
-.empty-state {
-  padding: var(--space-7);
-  max-width: 480px;
-}
-
-.empty-state h1 {
-  font-size: 32px;
-  margin-bottom: var(--space-3);
-}
-
-.empty-state p {
-  color: var(--ink-soft);
-}
-
 @media (max-width: 720px) {
   .app {
     height: auto;

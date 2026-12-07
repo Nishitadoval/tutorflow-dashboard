@@ -4,8 +4,11 @@ import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../api-config';
 import {
   DraftReportResponse,
+  HomeworkChanges,
   HomeworkItem,
+  NewStudentInput,
   ProgressReport,
+  SessionChanges,
   Session,
   Student,
   StudentDetail,
@@ -21,6 +24,10 @@ export class TutorflowApiService {
     return this.http.get<Student[]>(`${API_BASE_URL}/students`, { params });
   }
 
+  createStudent(input: NewStudentInput): Observable<Student> {
+    return this.http.post<Student>(`${API_BASE_URL}/students`, input);
+  }
+
   getStudentDetail(studentId: number): Observable<StudentDetail> {
     return this.http.get<StudentDetail>(`${API_BASE_URL}/students/${studentId}`);
   }
@@ -30,6 +37,14 @@ export class TutorflowApiService {
       session_date: sessionDate,
       note,
     });
+  }
+
+  updateSession(sessionId: number, changes: SessionChanges): Observable<Session> {
+    return this.http.patch<Session>(`${API_BASE_URL}/sessions/${sessionId}`, changes);
+  }
+
+  deleteSession(sessionId: number): Observable<void> {
+    return this.http.delete<void>(`${API_BASE_URL}/sessions/${sessionId}`);
   }
 
   assignHomework(
@@ -45,6 +60,10 @@ export class TutorflowApiService {
 
   setHomeworkCompleted(homeworkId: number, completed: boolean): Observable<HomeworkItem> {
     return this.http.patch<HomeworkItem>(`${API_BASE_URL}/homework/${homeworkId}`, { completed });
+  }
+
+  updateHomework(homeworkId: number, changes: HomeworkChanges): Observable<HomeworkItem> {
+    return this.http.patch<HomeworkItem>(`${API_BASE_URL}/homework/${homeworkId}`, changes);
   }
 
   deleteHomework(homeworkId: number): Observable<void> {

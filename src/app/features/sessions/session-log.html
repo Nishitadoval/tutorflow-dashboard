@@ -22,8 +22,27 @@
 <ul class="session-list">
   @for (s of sessions(); track s.id) {
     <li>
-      <span class="session-date">{{ s.session_date }}</span>
-      <p class="session-note">{{ s.note }}</p>
+      @if (editingId() === s.id) {
+        <form class="edit-form" (ngSubmit)="saveEdit(s)">
+          <input type="date" name="editDate" required aria-label="Session date"
+            [ngModel]="editDate()" (ngModelChange)="editDate.set($event)" />
+          <textarea name="editNote" rows="3" required aria-label="Session note"
+            [ngModel]="editNote()" (ngModelChange)="editNote.set($event)"></textarea>
+          <div class="row-actions">
+            <button type="submit" class="primary" [disabled]="!editNote().trim() || !editDate()">Save</button>
+            <button type="button" (click)="cancelEdit()">Cancel</button>
+          </div>
+        </form>
+      } @else {
+        <div class="session-head">
+          <span class="session-date">{{ s.session_date }}</span>
+          <span class="row-actions">
+            <button type="button" (click)="startEdit(s)">Edit</button>
+            <button type="button" class="danger" (click)="confirmDelete(s)">Delete</button>
+          </span>
+        </div>
+        <p class="session-note">{{ s.note }}</p>
+      }
     </li>
   } @empty {
     <li class="empty">No sessions logged yet.</li>

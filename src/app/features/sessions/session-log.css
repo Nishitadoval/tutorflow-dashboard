@@ -64,3 +64,48 @@
   font-size: 14px;
   border-bottom: none;
 }
+
+.session-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.row-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.row-actions button {
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  color: var(--ink-soft);
+  padding: 2px var(--space-2);
+  font-size: 12.5px;
+}
+
+.row-actions button:hover { background: var(--paper-raised); color: var(--ink); }
+.row-actions button.danger { color: var(--red); }
+.row-actions button.danger:hover { background: var(--red-soft); border-color: var(--red); }
+.row-actions button.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.row-actions button.primary:hover:not(:disabled) { background: var(--ink-soft); }
+.row-actions button:disabled { opacity: 0.5; cursor: default; }
+
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.edit-form input,
+.edit-form textarea {
+  padding: var(--space-2);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: #fff;
+  color: var(--ink);
+  resize: vertical;
+}
+
+.edit-form input { align-self: flex-start; }

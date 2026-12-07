@@ -90,3 +90,43 @@
   font-size: 14px;
   border-bottom: none;
 }
+
+.hw-action {
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  color: var(--ink-soft);
+  padding: var(--space-1) var(--space-2);
+  font-size: 12.5px;
+}
+
+.hw-action:hover { background: var(--paper-raised); color: var(--ink); }
+
+.hw-edit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.hw-edit input[type='text'] { flex: 1; min-width: 180px; }
+
+.hw-edit input {
+  padding: var(--space-2);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.hw-edit .primary {
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  color: var(--paper);
+  border-radius: 3px;
+  padding: var(--space-1) var(--space-3);
+  font-size: 13px;
+}
+
+.hw-edit .primary:disabled { opacity: 0.5; cursor: default; }

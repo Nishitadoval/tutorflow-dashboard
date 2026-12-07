@@ -42,3 +42,21 @@ export interface StudentDetail {
 export interface DraftReportResponse {
   summary: string;
 }
+
+export interface NewStudentInput {
+  name: string;
+  grade?: string;
+  subject_focus?: string;
+  parent_email?: string;
+}
+
+export interface SessionChanges {
+  session_date?: string;
+  note?: string;
+}
+
+export interface HomeworkChanges {
+  description?: string;
+  /** null clears the due date. */
+  due_date?: string | null;
+}

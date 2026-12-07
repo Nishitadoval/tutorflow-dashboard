@@ -1,4 +1,9 @@
-@if (loading()) {
+@if (notFound()) {
+  <div class="status">
+    <p>There's no student with that id. They may have been removed when the demo server restarted.</p>
+    <a routerLink="/" class="back-link">Back to the roster</a>
+  </div>
+} @else if (loading()) {
   <p class="status">Loading…</p>
 } @else if (error()) {
   <div class="status status-error">
@@ -13,6 +18,13 @@
       <span>{{ d.student.subject_focus || 'Focus not set' }}</span>
     </p>
   </header>
+
+  @if (writeError()) {
+    <div class="write-error" role="alert">
+      <span>{{ writeError() }}</span>
+      <button type="button" (click)="writeError.set(null)" aria-label="Dismiss">Dismiss</button>
+    </div>
+  }
 
   <nav class="tabs">
     <button type="button" [class.active]="activeTab() === 'sessions'" (click)="activeTab.set('sessions')">
@@ -32,13 +44,19 @@
   <div class="tab-panel">
     @switch (activeTab()) {
       @case ('sessions') {
-        <app-session-log [sessions]="d.sessions" (logNote)="onLogSession($event)" />
+        <app-session-log
+          [sessions]="d.sessions"
+          (logNote)="onLogSession($event)"
+          (update)="onUpdateSession($event)"
+          (remove)="onDeleteSession($event)"
+        />
       }
       @case ('homework') {
         <app-homework-tracker
           [items]="d.homework"
           (assign)="onAssignHomework($event)"
           (toggle)="onToggleHomework($event)"
+          (update)="onUpdateHomework($event)"
           (remove)="onDeleteHomework($event)"
         />
       }

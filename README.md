@@ -1,6 +1,8 @@
 # TutorFlow Dashboard
 
-Live demo: https://tutorflow-dashboard-vercel.vercel.app (demo data only)
+[![CI](https://github.com/Nishitadoval/tutorflow-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/Nishitadoval/tutorflow-dashboard/actions/workflows/ci.yml)
+
+Live demo: https://tutorflow-dashboard.vercel.app (demo data only)
 
 The human-facing companion to [tutorflow-mcp](https://github.com/Nishitadoval/tutorflow-mcp) — an Angular
 21 dashboard for the same tutoring data an AI agent manages through MCP.
@@ -24,6 +26,17 @@ a generic SaaS dashboard:
   roster row only appears when that student has real overdue homework
   (backed by an `overdue_homework_count` the API computes with a single
   grouped SQL query) — not a static badge.
+
+## What you can do
+
+- Browse the roster and open any student at its own URL (`/students/3`), so a
+  page can be bookmarked, shared, or reloaded.
+- **Add a student** from the roster's "+ Add" button.
+- Log, **edit** and **delete** session notes.
+- Assign, **edit**, check off and delete homework.
+- Draft a progress report with an LLM, edit it, and save exactly what you reviewed.
+
+Failed saves show a dismissible message above the tabs instead of failing silently.
 
 ## Setup
 
@@ -70,18 +83,27 @@ src/app/
     models/tutorflow.models.ts  - types matching the REST API's JSON shapes
     services/tutorflow-api.service.ts - the only file that knows endpoint URLs
     services/server-status.service.ts - "is the server waking up?" signal
+    services/roster-refresh.service.ts - lets the workspace tell the roster to reload
     http/cold-start.ts + cold-start.interceptor.ts - GET retry for cold starts
+    http/api-error.ts   - turns a failed request into a sentence for the UI
+  routes.ts             - '/' (home) and '/students/:id' (workspace)
   features/
-    roster/            - left rail: searchable student list, overdue indicator
-    workspace/          - right pane container: fetches StudentDetail, owns tabs
-    sessions/            - session log: form + list
-    homework/            - homework tracker: form + checklist + delete
+    home/               - the "pick a student" landing view
+    roster/             - left rail: searchable student list (router links), overdue
+                          indicator, add-student form
+    workspace/          - routed container: reads :id, fetches StudentDetail, owns tabs
+    sessions/            - session log: form + list, inline edit and delete
+    homework/            - homework tracker: form + checklist, inline edit and delete
     progress-reports/    - draft/save flow for the LLM-generated reports
 ```
 
-`workspace.ts` is the one "smart" container - it fetches the combined
-student detail (sessions + homework + reports in one call, matching the
-REST API's `GET /api/students/:id` shape) and refetches after any write.
+`workspace.ts` is the one "smart" container - it reads the student id from the
+URL, fetches the combined student detail (sessions + homework + reports in one
+call, matching the REST API's `GET /api/students/:id` shape) and refetches
+after any write. Refetches after a write are silent (the page stays put rather
+than flashing "Loading…" and closing an open form), and switching students
+cancels any request still in flight, so a slow response for the previous
+student can't overwrite the current one.
 The tab components below it are mostly presentational, taking data as
 inputs and emitting events upward - except `progress-report-viewer.ts`,
 which talks to the API directly for its own draft/save flow since that
@@ -96,8 +118,7 @@ flow doesn't affect the rest of the student's data.
    (`dist/tutorflow-dashboard/browser`) — Vercel should pick it up
    automatically.
 3. Before your first deploy, open `src/app/core/api-config.ts` and confirm
-   `DEPLOYED_API_BASE_URL` matches your actual deployed Render URL — it's
-   currently a placeholder.
+   `DEPLOYED_API_BASE_URL` matches your actual deployed Render URL.
 4. Deploy. `API_BASE_URL` switches automatically based on hostname (see
    that file's comment), so the same build works both locally and deployed
    with no separate environment-file setup.
@@ -119,17 +140,22 @@ actually got stored could quietly differ. The API's
 it's given; drafting and saving are two separate calls
 (`/progress-report/draft` and `/progress-report`) for exactly this reason.
 
-## Known limitation
+## Tests
 
-No routing yet - this is a single-page shell with client-side tab state,
-not deep-linkable URLs per student. Fine for a single-tutor tool used in
-one browser tab; would be a first thing to add if this ever needed
-shareable links to a specific student's page.
+```bash
+npm test
+```
 
-## Testing
+Plain Vitest in a Node environment, covering the logic that's easy to get
+subtly wrong and doesn't need a DOM: the cold-start retry (which statuses are
+retried, that other errors fail immediately, the retry budget, that one
+"waking up" token spans all retries and is released on cancel), the
+server-status signal, and the error-message mapping.
 
-The default `ng new` test setup (Vitest) was removed from this scaffold -
-its dependency tree triggered an unrelated npm resolution bug in the build
-environment this was developed in. Re-add with `ng generate` or your
-preferred runner if you want unit tests; nothing here depends on its
-absence.
+Component rendering isn't unit-tested. The flows were exercised in a real
+browser while building (routing, deep links, add/edit/delete, error states),
+but that was a manual run with a throwaway script, not part of the suite. If
+this grows, Playwright component or end-to-end tests are the next step.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the tests and a production
+build on every push and pull request.

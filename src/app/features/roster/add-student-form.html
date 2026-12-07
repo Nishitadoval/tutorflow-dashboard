@@ -1,0 +1,29 @@
+<form class="add-form" (ngSubmit)="submit()">
+  <label>
+    Name
+    <input type="text" name="name" required maxlength="100" autocomplete="off"
+      [ngModel]="name()" (ngModelChange)="name.set($event)" />
+  </label>
+  <label>
+    Grade
+    <input type="text" name="grade" maxlength="40" placeholder="e.g. Grade 4" autocomplete="off"
+      [ngModel]="grade()" (ngModelChange)="grade.set($event)" />
+  </label>
+  <label>
+    Focus
+    <input type="text" name="subjectFocus" maxlength="120" placeholder="e.g. Fractions" autocomplete="off"
+      [ngModel]="subjectFocus()" (ngModelChange)="subjectFocus.set($event)" />
+  </label>
+  <label>
+    Parent email (optional)
+    <input type="email" name="parentEmail" maxlength="200" autocomplete="off"
+      [ngModel]="parentEmail()" (ngModelChange)="parentEmail.set($event)" />
+  </label>
+  <p class="demo-note">This is a public demo. Please use made-up names, not real children.</p>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  <button type="submit" [disabled]="saving() || !name().trim()">
+    {{ saving() ? 'Adding…' : 'Add student' }}
+  </button>
+</form>
